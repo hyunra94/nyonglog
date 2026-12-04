@@ -95,6 +95,10 @@
 
     .entrySheetHeadActions{display:flex;gap:8px;align-items:center}
     .entryDeleteBtn{background:#faecec;color:#9f4f4f}
+    .entryCopyBtn{font-size:16px}
+    .icon[hidden]{display:none}
+    body.sheetOpen{overflow:hidden}
+    .pushBtns{display:flex;flex-direction:column;gap:8px}
     .scheduleItem[data-calendar-edit],.list li[data-calendar-edit]{cursor:pointer}
     .scheduleItem[data-calendar-edit]:hover,.list li[data-calendar-edit]:hover{background:rgba(255,255,255,.32);border-radius:12px}
     body.weekStripHidden{--sticky-h:76px}
@@ -1029,7 +1033,7 @@
     </section>
 
 
-    <div class="sheetBg" id="entrySheet" hidden><section class="sheet"><div class="handle"></div><div class="sheetHead entrySheetHead"><h3 id="entrySheetTitle">기록 추가</h3><div class="entrySheetHeadActions"><button class="icon entryDeleteBtn" id="deleteEntry" type="button" hidden aria-label="기록 삭제">🗑</button><button class="icon" id="closeEntry" type="button">×</button></div></div><form class="entryForm scheduleSel" id="entryForm"><input type="checkbox" id="addSchedule" hidden checked><input type="checkbox" id="addTodo" hidden><input type="checkbox" id="addDaily" hidden><div class="field"><label>제목</label><input id="entryTitle" placeholder="예: 교육 운영 회의"></div><div class="row2">
+    <div class="sheetBg" id="entrySheet" hidden><section class="sheet"><div class="handle"></div><div class="sheetHead entrySheetHead"><h3 id="entrySheetTitle">기록 추가</h3><div class="entrySheetHeadActions"><button class="icon entryCopyBtn" id="copyEntry" type="button" hidden aria-label="일정 복제" title="복제해서 새 일정 만들기">⧉</button><button class="icon entryDeleteBtn" id="deleteEntry" type="button" hidden aria-label="기록 삭제">🗑</button><button class="icon" id="closeEntry" type="button">×</button></div></div><form class="entryForm scheduleSel" id="entryForm"><input type="checkbox" id="addSchedule" hidden checked><input type="checkbox" id="addTodo" hidden><input type="checkbox" id="addDaily" hidden><div class="field"><label>제목</label><input id="entryTitle" placeholder="예: 교육 운영 회의"></div><div class="row2">
   <div class="field">
     <label>시작일</label>
     <input id="entryDate" type="date" required>
@@ -1072,7 +1076,7 @@
       </section>
     </div>
 
-    <div class="sheetBg" id="settingsSheet" hidden><section class="sheet"><div class="handle"></div><div class="sheetHead"><h3>Nyong Log 설정</h3><button class="icon" id="closeSettings" type="button">×</button></div><div class="ruleBox"><strong>Worker 연결</strong><span>캘린더 일정은 Notion에, 가계부는 Cloudflare D1에 저장됩니다.</span><span>Worker 주소와 SECRET Key는 이 기기에 저장됩니다.</span></div><form class="entryForm" id="settingsForm"><div class="field"><label>Worker 앞부분</label><input id="settingWorkerName" autocomplete="off" placeholder="예: nyong"></div><div class="field"><label>Cloudflare ID</label><input id="settingWorkerId" autocomplete="off" placeholder="예: hyunra94"></div><div class="field"><label>SECRET Key</label><input id="settingSecretKey" type="password" autocomplete="current-password" placeholder="Cloudflare Worker의 SECRET_KEY"></div><label class="typeChip" style="justify-content:flex-start"><input type="checkbox" id="settingRememberSecret" checked> 이 기기에 SECRET Key 저장</label><button class="save" id="saveSettings" type="submit">설정 저장</button><button class="cancel" id="settingLoadNotion" type="button">캘린더 동기화</button><button class="cancel" id="installPwaBtn" type="button" hidden>앱 설치</button><button class="cancel" id="clearSettings" type="button">저장된 설정 지우기</button><p class="sheetNote" id="settingsStatus">설정 저장 후 캘린더 일정을 자동으로 불러옵니다.</p></form></section></div>
+    <div class="sheetBg" id="settingsSheet" hidden><section class="sheet"><div class="handle"></div><div class="sheetHead"><h3>Nyong Log 설정</h3><button class="icon" id="closeSettings" type="button">×</button></div><div class="ruleBox"><strong>Worker 연결</strong><span>캘린더 일정은 Notion에, 가계부는 Cloudflare D1에 저장됩니다.</span><span>Worker 주소와 SECRET Key는 이 기기에 저장됩니다.</span></div><form class="entryForm" id="settingsForm"><div class="field"><label>Worker 앞부분</label><input id="settingWorkerName" autocomplete="off" placeholder="예: nyong"></div><div class="field"><label>Cloudflare ID</label><input id="settingWorkerId" autocomplete="off" placeholder="예: hyunra94"></div><div class="field"><label>SECRET Key</label><input id="settingSecretKey" type="password" autocomplete="current-password" placeholder="Cloudflare Worker의 SECRET_KEY"></div><label class="typeChip" style="justify-content:flex-start"><input type="checkbox" id="settingRememberSecret" checked> 이 기기에 SECRET Key 저장</label><div class="field"><label>일정 알림</label><p class="sheetNote">시간이 있는 일정은 1시간 전에, 매일 밤 9시에는 내일 일정을 알려줘요.</p><div class="pushBtns"><button class="cancel" id="pushToggleBtn" type="button">이 기기 알림 켜기</button><button class="cancel" id="pushTestBtn" type="button" hidden>테스트 알림 보내기</button></div><p class="sheetNote" id="pushStatus"></p></div><button class="save" id="saveSettings" type="submit">설정 저장</button><button class="cancel" id="settingLoadNotion" type="button">캘린더 동기화</button><button class="cancel" id="installPwaBtn" type="button" hidden>앱 설치</button><button class="cancel" id="clearSettings" type="button">저장된 설정 지우기</button><p class="sheetNote" id="settingsStatus">설정 저장 후 캘린더 일정을 자동으로 불러옵니다.</p></form></section></div>
 
 
 
@@ -1314,7 +1318,7 @@
       function calendarMonthKey(){return `${view.getFullYear()}-${String(view.getMonth()+1).padStart(2,'0')}`}
       function uniqueByIdDate(items){const seen=new Set();return items.filter(item=>{const k=`${item.id||item.title}_${item.date}_${item.type||''}`;if(seen.has(k))return false;seen.add(k);return true})}
       function normalizeCalendarData(data){return {
-        schedules:uniqueByIdDate((data.schedules||[]).filter(x=>x.date).map(x=>({id:x.id,url:x.url,type:'schedule',date:String(x.date).slice(0,10),time:x.time||'',title:x.title||'(제목 없음)',subject:x.category||x.subject||'일정',category:x.category||x.subject||'',color:x.color||scheduleColor(x.category||x.subject),canceled:!!x.canceled,projectIds:x.projectIds||[]}))),
+        schedules:uniqueByIdDate((data.schedules||[]).filter(x=>x.date).map(x=>({id:x.id,url:x.url,type:'schedule',date:String(x.date).slice(0,10),originalDate:x.originalDate?String(x.originalDate).slice(0,10):'',originalEndDate:x.originalEndDate?String(x.originalEndDate).slice(0,10):(x.endDate?String(x.endDate).slice(0,10):''),time:x.time||'',memoTags:x.memoTags||[],title:x.title||'(제목 없음)',subject:x.category||x.subject||'일정',category:x.category||x.subject||'',color:x.color||scheduleColor(x.category||x.subject),canceled:!!x.canceled,projectIds:x.projectIds||[]}))),
         todos:uniqueByIdDate((data.todos||[]).filter(x=>x.date).map(x=>({id:x.id,url:x.url,type:'todo',date:String(x.date).slice(0,10),time:x.time||'',title:x.title||'(제목 없음)',memo:x.memo||'',subject:x.category||'할 일',color:x.color||'task',done:!!x.done,canceled:!!x.canceled,projectIds:x.projectIds||[]}))).sort((a,b)=>Number(a.done)-Number(b.done)),
         dailyLogs:uniqueByIdDate((data.dailyLogs||[]).filter(x=>x.date).map(x=>({id:x.id,url:x.url,type:'daily',date:String(x.date).slice(0,10),title:x.title||'하루 기록',mood:x.mood||'',text:x.text||''})))
       }}
@@ -1462,8 +1466,22 @@
         $('#entrySheetTitle')&&($('#entrySheetTitle').textContent='기록 추가');
         $('#entrySaveBtn')&&($('#entrySaveBtn').textContent='Notion에 추가하기');
         $('#deleteEntry')&&($('#deleteEntry').hidden=true);
+        $('#copyEntry')&&($('#copyEntry').hidden=true);
         updateEntryMode();
         $('#entrySheet').hidden=false;
+      }
+      // 수정 중인 일정을 그대로 복사해 새 일정으로 저장할 수 있게 바꾼다 (날짜만 바꿔 저장하면 됨).
+      function duplicateCalendarEntry(){
+        if(!editingCalendarRecord||editingCalendarRecord.type!=='schedule')return;
+        editingCalendarRecord=null;
+        $('#entrySheetTitle')&&($('#entrySheetTitle').textContent='일정 복제');
+        $('#entrySaveBtn')&&($('#entrySaveBtn').textContent='Notion에 추가하기');
+        $('#deleteEntry')&&($('#deleteEntry').hidden=true);
+        $('#copyEntry')&&($('#copyEntry').hidden=true);
+        updateEntryMode();
+        updateAppointmentTargetVisibility();
+        const status=$('#syncStatus');if(status)status.textContent='복제한 일정이에요. 날짜를 바꾸고 저장해 주세요.';
+        $('#entryDate')?.focus();
       }
       function openDailyEntry(dateValue=selected){
         editingCalendarRecord=null;
@@ -1489,7 +1507,9 @@
         $('#deleteEntry')&&($('#deleteEntry').hidden=false);
         $('#entryTitle')&&($('#entryTitle').value=item.title||'');
         $('#entryDate')&&($('#entryDate').value=item.originalDate||item.date||selected);
-        $('#entryEndDate')&&($('#entryEndDate').value=(item.originalEndDate&&item.originalEndDate!==item.date)?item.originalEndDate:'');
+        $('#entryEndDate')&&($('#entryEndDate').value=(item.originalEndDate&&item.originalEndDate!==(item.originalDate||item.date))?item.originalEndDate:'');
+        $('#entryAppointmentTarget')&&($('#entryAppointmentTarget').value=(item.memoTags||[]).join(', '));
+        $('#copyEntry')&&($('#copyEntry').hidden=type!=='schedule');
         $('#entryTime')&&($('#entryTime').value=item.time||'');
         $('#entrySubject')&&($('#entrySubject').value=type==='todo'?(item.memo||''):(item.category||item.subject||''));
         $('#entryDone')&&($('#entryDone').value=type==='todo'?inferTodoKindFromProjectIds(item.projectIds||[]):'work');
@@ -1545,7 +1565,7 @@
         setTimeout(()=>loadCalendarFromWorker(true),60);
         document.querySelector('#calendar')?.scrollIntoView({behavior:'smooth',block:'start'});
       }
-      $('#calendarGrid').onclick=e=>{const d=e.target.closest('.day');if(d){selected=d.dataset.date;renderCal();renderDetail();}};$('#monthTitle')?.addEventListener('click',()=>{document.querySelector('#calendar')?.scrollIntoView({behavior:'smooth',block:'start'});});$('#prevMonth').onclick=()=>moveCalendarMonth(-1);$('#nextMonth').onclick=()=>moveCalendarMonth(1);$('#calendarTodayBtn')&&($('#calendarTodayBtn').onclick=goCalendarToday);$$('.tab[data-type]').forEach(t=>t.onclick=()=>{const type=t.dataset.type,on=Object.values(state.show).filter(Boolean).length;if(state.show[type]&&on===1)return;state.show[type]=!state.show[type];t.classList.toggle('on',state.show[type]);renderCal()});$('#openEntry').onclick=openEntry;$('#closeEntry').onclick=()=>{editingCalendarRecord=null;$('#entrySheet').hidden=true;};$$('.entryKindBtn').forEach(btn=>btn.addEventListener('click',()=>setEntryKind(btn.dataset.kind)));$('#deleteEntry')?.addEventListener('click',deleteCalendarEntry);$('#addSchedule').onchange=updateEntryMode;$('#entryForm').onsubmit=saveEntry;$('#entrySubject')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();const el=e.currentTarget;const start=el.selectionStart??el.value.length,end=el.selectionEnd??el.value.length;el.value=el.value.slice(0,start)+'\n'+el.value.slice(end);el.selectionStart=el.selectionEnd=start+1;}});$('#calendarDetail').addEventListener('click',e=>{if(e.target.closest('a'))return;const edit=e.target.closest('[data-calendar-edit]');if(edit&&edit.dataset.calendarEdit)openCalendarEdit(edit.dataset.calendarType,edit.dataset.calendarEdit)});      const openSettingsBtn=$('#openSettings');if(openSettingsBtn)openSettingsBtn.onclick=openSettings;const closeSettingsBtn=$('#closeSettings');if(closeSettingsBtn)closeSettingsBtn.onclick=closeSettings;const settingsForm=$('#settingsForm');if(settingsForm)settingsForm.onsubmit=saveSettingsForm;const settingLoadBtn=$('#settingLoadNotion');if(settingLoadBtn)settingLoadBtn.onclick=async()=>{await loadProjectsFromWorker(true);loadCalendarFromWorker(false)};const clearSettingsBtn=$('#clearSettings');if(clearSettingsBtn)clearSettingsBtn.onclick=()=>{clearPaperConfig();fillSettingsForm();const s=$('#settingsStatus');if(s)s.textContent='저장된 설정을 지웠어요.'};const cancelToggle=$('#showCanceledSchedules');if(cancelToggle){cancelToggle.checked=state.showCanceled;cancelToggle.onchange=()=>{state.showCanceled=cancelToggle.checked;loadCalendarFromWorker(false)}};const dateStripEl=$('#dateStrip');if(dateStripEl)dateStripEl.ondblclick=toggleWeekStrip;const stickyTopEl=$('#stickyTop');if(stickyTopEl)stickyTopEl.ondblclick=()=>{localStorage.setItem('nyongWeekStripHidden','false');applyWeekStripHidden()};const currentMonthLabel=$('#stickyMonthLabel');if(currentMonthLabel)currentMonthLabel.textContent=`${today.getFullYear()}년 ${String(today.getMonth()+1).padStart(2,'0')}월`;applyWeekStripHidden();dateStrip();      ['addSchedule','entrySubject'].forEach(id=>{const el=$('#'+id);if(el){el.addEventListener('input',updateAppointmentTargetVisibility);el.addEventListener('change',updateAppointmentTargetVisibility);}});
+      $('#calendarGrid').onclick=e=>{const d=e.target.closest('.day');if(d){selected=d.dataset.date;renderCal();renderDetail();}};$('#monthTitle')?.addEventListener('click',()=>{document.querySelector('#calendar')?.scrollIntoView({behavior:'smooth',block:'start'});});$('#prevMonth').onclick=()=>moveCalendarMonth(-1);$('#nextMonth').onclick=()=>moveCalendarMonth(1);$('#calendarTodayBtn')&&($('#calendarTodayBtn').onclick=goCalendarToday);$$('.tab[data-type]').forEach(t=>t.onclick=()=>{const type=t.dataset.type,on=Object.values(state.show).filter(Boolean).length;if(state.show[type]&&on===1)return;state.show[type]=!state.show[type];t.classList.toggle('on',state.show[type]);renderCal()});$('#openEntry').onclick=openEntry;$('#closeEntry').onclick=()=>{editingCalendarRecord=null;$('#entrySheet').hidden=true;};$$('.entryKindBtn').forEach(btn=>btn.addEventListener('click',()=>setEntryKind(btn.dataset.kind)));$('#deleteEntry')?.addEventListener('click',deleteCalendarEntry);$('#copyEntry')?.addEventListener('click',duplicateCalendarEntry);$('#addSchedule').onchange=updateEntryMode;$('#entryForm').onsubmit=saveEntry;$('#entrySubject')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();const el=e.currentTarget;const start=el.selectionStart??el.value.length,end=el.selectionEnd??el.value.length;el.value=el.value.slice(0,start)+'\n'+el.value.slice(end);el.selectionStart=el.selectionEnd=start+1;}});$('#calendarDetail').addEventListener('click',e=>{if(e.target.closest('a'))return;const edit=e.target.closest('[data-calendar-edit]');if(edit&&edit.dataset.calendarEdit)openCalendarEdit(edit.dataset.calendarType,edit.dataset.calendarEdit)});      const openSettingsBtn=$('#openSettings');if(openSettingsBtn)openSettingsBtn.onclick=openSettings;const closeSettingsBtn=$('#closeSettings');if(closeSettingsBtn)closeSettingsBtn.onclick=closeSettings;const settingsForm=$('#settingsForm');if(settingsForm)settingsForm.onsubmit=saveSettingsForm;const settingLoadBtn=$('#settingLoadNotion');if(settingLoadBtn)settingLoadBtn.onclick=async()=>{await loadProjectsFromWorker(true);loadCalendarFromWorker(false)};const clearSettingsBtn=$('#clearSettings');if(clearSettingsBtn)clearSettingsBtn.onclick=()=>{clearPaperConfig();fillSettingsForm();const s=$('#settingsStatus');if(s)s.textContent='저장된 설정을 지웠어요.'};const cancelToggle=$('#showCanceledSchedules');if(cancelToggle){cancelToggle.checked=state.showCanceled;cancelToggle.onchange=()=>{state.showCanceled=cancelToggle.checked;loadCalendarFromWorker(false)}};const dateStripEl=$('#dateStrip');if(dateStripEl)dateStripEl.ondblclick=toggleWeekStrip;const stickyTopEl=$('#stickyTop');if(stickyTopEl)stickyTopEl.ondblclick=()=>{localStorage.setItem('nyongWeekStripHidden','false');applyWeekStripHidden()};const currentMonthLabel=$('#stickyMonthLabel');if(currentMonthLabel)currentMonthLabel.textContent=`${today.getFullYear()}년 ${String(today.getMonth()+1).padStart(2,'0')}월`;applyWeekStripHidden();dateStrip();      ['addSchedule','entrySubject'].forEach(id=>{const el=$('#'+id);if(el){el.addEventListener('input',updateAppointmentTargetVisibility);el.addEventListener('change',updateAppointmentTargetVisibility);}});
 renderCal();renderDashboard();restoreCalendarCache();
 
       // ── D-day · 기념일 ──────────────────────────────
@@ -1641,8 +1661,53 @@ renderCal();renderDashboard();restoreCalendarCache();
       $('#deleteDday')?.addEventListener('click',deleteDday);
       $('#ddayList')?.addEventListener('click',e=>{const row=e.target.closest('[data-dday-id]');if(row)openDdaySheet(row.dataset.ddayId)});
       renderDdays();
+
+      // ── 좌우로 밀어서 달 넘기기 (캘린더 · 작은 가계부 달력) ──────────
+      function bindMonthSwipe(el,onPrev,onNext){
+        if(!el)return;
+        let x0=null,y0=0,t0=0;
+        el.addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+        el.addEventListener('touchend',e=>{
+          if(x0===null)return;
+          const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+          if(Date.now()-t0>800||Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+          dx>0?onPrev():onNext();
+        },{passive:true});
+      }
+      bindMonthSwipe($('#calendarGrid'),()=>moveCalendarMonth(-1),()=>moveCalendarMonth(1));
+      bindMonthSwipe($('#moneyMiniCal'),()=>$('#moneyPrevMonth')?.click(),()=>$('#moneyNextMonth')?.click());
+
+      // ── 주소로 바로 열기: ?tab=calendar|budget|home, &date=YYYY-MM-DD, ?open=schedule|money ──
+      // 앱 아이콘 길게 누르기 바로가기와 알림을 눌렀을 때 쓴다.
+      function applyDeepLink(search){
+        const q=new URLSearchParams(search||'');
+        const tab=q.get('tab'),date=q.get('date'),open=q.get('open');
+        if(!tab&&!date&&!open)return false;
+        const tabs={calendar:'calendar',budget:'budget',money:'budget',home:'dashboard',dashboard:'dashboard'};
+        if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date)){
+          selected=date;
+          view=new Date(+date.slice(0,4),+date.slice(5,7)-1,1);
+          if(!restoreCalendarMonthCache())clearCalendarForMonth();
+          renderCal();
+        }
+        const target=tabs[tab]||(open==='money'?'budget':(open==='schedule'||date)?'calendar':null);
+        if(target)page(target,{scroll:false});
+        if(open==='schedule')setTimeout(openEntry,350);
+        if(open==='money')setTimeout(()=>$('#openMoneyEntry')?.click(),450);
+        // 새로고침해도 시트가 다시 열리지 않도록 주소에서 지운다.
+        try{history.replaceState(null,'',location.pathname)}catch{}
+        return true;
+      }
+      window.nyongApplyDeepLink=applyDeepLink;
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.addEventListener('message',e=>{
+          if(e.data?.type!=='nyonglog-open')return;
+          try{applyDeepLink(new URL(e.data.url).search)}catch{}
+        });
+      }
+
       const savedPage=localStorage.getItem(ACTIVE_PAGE_KEY)||'dashboard';
-      page(savedPage,{scroll:false});
+      if(!applyDeepLink(location.search))page(savedPage,{scroll:false});
       if(hasPaperConfig()){setTimeout(()=>{loadProjectsFromWorker(true);loadCalendarFromWorker(true);loadDashboardTodayFromWorker()},300)}else setTimeout(()=>openSettings(),250);window.addEventListener('resize',()=>{renderDetail()});console.assert($('#stickyMonthLabel'),'test: header month label exists');console.assert($$('.navBtn').length===3,'test: nav has 3 tabs');console.assert($('#calendarGrid'),'test: calendar grid exists');
     });
   </script>
@@ -2308,7 +2373,220 @@ renderCal();renderDashboard();restoreCalendarCache();
         setInstallButtonVisible(false);
       };
 
+      // ── 일정 알림 (Web Push) ─────────────────────────────────────
+      const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+      function setPushStatus(text) {
+        const el = document.getElementById('pushStatus');
+        if (el) el.textContent = text;
+      }
+
+      function urlBase64ToUint8Array(base64) {
+        const padded = (base64 + '='.repeat((4 - base64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(padded);
+        return Uint8Array.from(raw, c => c.charCodeAt(0));
+      }
+
+      function pushDeviceLabel() {
+        const ua = navigator.userAgent;
+        const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : '기타';
+        return `${os}${isStandalone ? ' 앱' : ' 브라우저'}`;
+      }
+
+      async function pushApi(path, body) {
+        if (!window.paperLog) throw new Error('앱이 아직 준비되지 않았어요.');
+        const res = await window.paperLog.fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : {});
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(data.message || data.error || '알림 서버 오류');
+        return data;
+      }
+
+      async function currentPushSubscription() {
+        if (!pushSupported) return null;
+        const reg = await navigator.serviceWorker.getRegistration('./');
+        return reg ? reg.pushManager.getSubscription() : null;
+      }
+
+      async function refreshPushUi() {
+        const toggle = document.getElementById('pushToggleBtn');
+        const test = document.getElementById('pushTestBtn');
+        if (!toggle) return;
+        if (!pushSupported) {
+          toggle.disabled = true;
+          setPushStatus('이 브라우저는 푸시 알림을 지원하지 않아요. 아이폰은 홈 화면에 추가한 앱에서만 켤 수 있어요.');
+          return;
+        }
+        const sub = await currentPushSubscription().catch(() => null);
+        const on = Boolean(sub) && Notification.permission !== 'denied';
+        toggle.textContent = on ? '이 기기 알림 끄기' : '이 기기 알림 켜기';
+        if (test) test.hidden = !on;
+        if (Notification.permission === 'denied') setPushStatus('알림이 차단돼 있어요. 브라우저/앱 설정에서 알림을 허용해 주세요.');
+        else setPushStatus(on ? `이 기기(${pushDeviceLabel()})에서 알림을 받고 있어요.` : '');
+      }
+
+      // 단계마다 시간 제한을 둬서 '켜는 중...'에서 멈추지 않고 어디서 막혔는지 알려준다.
+      function withTimeout(promise, ms, message) {
+        let timer;
+        return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })]).finally(() => clearTimeout(timer));
+      }
+
+      async function readyServiceWorker() {
+        let reg = await navigator.serviceWorker.getRegistration('./').catch(() => null);
+        if (!reg) reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        if (reg.active) return reg;
+        return withTimeout(navigator.serviceWorker.ready, 15000, '앱 백그라운드(서비스 워커)가 준비되지 않았어요. 앱을 완전히 껐다가 다시 열고 시도해 주세요.');
+      }
+
+      const PUSH_PERMISSION_HELP = '휴대폰 설정 > 애플리케이션 > Nyong Log(없으면 Chrome) > 알림 > 허용으로 바꾼 뒤, 앱을 껐다 켜고 다시 눌러 주세요.';
+
+      // 설치한 앱(안드로이드)에서는 휴대폰 설정에서 이미 허용돼 있어도 Notification.permission이 'default'로 나오는
+      // 경우가 있어서, 푸시 쪽 권한 상태(pushManager.permissionState)도 같이 확인한다.
+      async function pushPermissionState() {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration('./');
+          if (reg?.pushManager?.permissionState) return await reg.pushManager.permissionState({ userVisibleOnly: true });
+        } catch {}
+        return '';
+      }
+
+      // 크롬은 버튼을 누른 '직후'에 권한을 물어야 허용 창을 띄워 준다. 그래서 다른 작업보다 먼저 부른다.
+      function requestPushPermission() {
+        if (Notification.permission === 'granted') return Promise.resolve('granted');
+        let p = null;
+        if (Notification.permission === 'default') {
+          try { p = Notification.requestPermission(); } catch { p = null; }
+          if (p && typeof p.then !== 'function') p = null;
+        }
+        const viaPush = pushPermissionState().then(s => (s === 'granted' ? 'granted' : new Promise(() => {})));
+        const candidates = [viaPush];
+        if (p) candidates.push(p);
+        else if (Notification.permission === 'denied') candidates.push(pushPermissionState().then(s => (s === 'granted' ? 'granted' : 'denied')));
+        return withTimeout(Promise.race(candidates), 12000, '__permission_timeout__').catch(err => {
+          if (err?.message !== '__permission_timeout__') throw err;
+          return 'unknown'; // 결과가 안 오면 일단 기기 등록을 시도해 본다.
+        });
+      }
+
+      async function enablePush(permissionPromise) {
+        setPushStatus('알림을 켜는 중... (1/4 권한 확인 — 허용 창이 뜨면 "허용"을 눌러 주세요)');
+        const permission = await (permissionPromise || requestPushPermission());
+        if (permission === 'denied') throw new Error(`알림이 차단돼 있어요. ${PUSH_PERMISSION_HELP}`);
+        if (permission !== 'granted' && permission !== 'unknown') throw new Error('알림 허용을 누르지 않았어요. 다시 눌러서 "허용"을 선택해 주세요.');
+        setPushStatus('알림을 켜는 중... (2/4 서버 설정 확인)');
+        const config = await withTimeout(pushApi('/api/push/config'), 15000, 'Worker 서버가 응답하지 않아요. 인터넷 연결을 확인해 주세요.');
+        if (!config.enabled || !config.publicKey) throw new Error('Worker에 알림 설정(PUSH_KV/VAPID 키)이 아직 없어요.');
+        setPushStatus('알림을 켜는 중... (3/4 기기 등록)');
+        const reg = await readyServiceWorker();
+        const key = urlBase64ToUint8Array(config.publicKey);
+        let sub = await reg.pushManager.getSubscription();
+        // 예전 키로 만든 구독이 남아 있으면 새 키로 다시 만든다.
+        const oldKey = sub?.options?.applicationServerKey;
+        if (sub && oldKey && btoa(String.fromCharCode(...new Uint8Array(oldKey))) !== btoa(String.fromCharCode(...key))) {
+          await sub.unsubscribe().catch(() => {});
+          sub = null;
+        }
+        if (!sub) {
+          sub = await withTimeout(
+            reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }),
+            20000,
+            '휴대폰이 푸시 서버에 연결하지 못했어요. 크롬으로 설치한 앱인지, 데이터 절약·배터리 최적화가 켜져 있지 않은지 확인해 주세요.'
+          );
+        }
+        setPushStatus('알림을 켜는 중... (4/4 서버에 저장)');
+        await withTimeout(pushApi('/api/push/subscribe', { subscription: sub.toJSON(), label: pushDeviceLabel() }), 15000, 'Worker 서버에 기기를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+
+      // 기기에는 구독이 살아 있는데 서버 목록에서 빠지는 경우가 있어서, 앱을 열 때마다 서버에 다시 등록해 둔다.
+      async function resyncPushSubscription() {
+        if (!pushSupported || Notification.permission === 'denied') return;
+        if (!window.paperLog?.getConfig?.().secretKey) return;
+        const sub = await currentPushSubscription();
+        if (!sub) return;
+        await pushApi('/api/push/subscribe', { subscription: sub.toJSON(), label: pushDeviceLabel() });
+      }
+
+      async function disablePush() {
+        const sub = await currentPushSubscription();
+        if (!sub) return;
+        await pushApi('/api/push/unsubscribe', { endpoint: sub.endpoint }).catch(() => {});
+        await sub.unsubscribe();
+      }
+
+      async function togglePush() {
+        const toggle = document.getElementById('pushToggleBtn');
+        const turningOn = !toggle || toggle.textContent.includes('켜기');
+        const permissionPromise = turningOn ? requestPushPermission() : null;
+        permissionPromise?.catch(() => {});
+        if (toggle) toggle.disabled = true;
+        try {
+          if (turningOn) {
+            await enablePush(permissionPromise);
+          } else {
+            setPushStatus('알림을 끄는 중...');
+            await disablePush();
+          }
+          await refreshPushUi();
+        } catch (err) {
+          const state = await withTimeout(pushPermissionState(), 3000, '').catch(() => '');
+          // 사이트 권한이 '묻기' 상태인데 허용 창이 안 뜨는 경우: 크롬의 '조용한 알림 요청' 때문에 앱에선 창이 숨겨진다.
+          if (Notification.permission === 'default' && (!state || state === 'prompt')) {
+            const samsung = /SamsungBrowser/i.test(navigator.userAgent);
+            const host = location.host;
+            const how = samsung
+              ? `삼성 인터넷에서 ${host}을 열고 메뉴(≡) → 설정 → 사이트 권한 → 알림에서 이 사이트를 허용하고, 휴대폰 설정 → 애플리케이션 → 삼성 인터넷 → 알림도 켜 주세요.`
+              : `크롬에서 ${host}을 열고 주소창 왼쪽 아이콘 → 권한(사이트 설정) → 알림 → 허용으로 바꿔 주세요.`;
+            setPushStatus(`알림 허용 창이 숨겨져 있어요. ${how} 그다음 앱을 껐다 켜고 다시 눌러 주세요.`);
+            return;
+          }
+          setPushStatus(`알림 설정 실패: ${err.message}`);
+        } finally {
+          if (toggle) toggle.disabled = false;
+        }
+      }
+
+      async function sendTestPush() {
+        try {
+          const sub = await currentPushSubscription();
+          if (!sub) throw new Error('이 기기 알림이 꺼져 있어요.');
+          setPushStatus('테스트 알림을 보내는 중...');
+          // 서비스 워커가 '기기에 도착/표시' 결과를 보내 주면 받아서 어디서 막혔는지 보여 준다.
+          let arrived = null;
+          const onMsg = e => { if (e.data?.type === 'nyonglog-push' && e.data.tag === 'nyonglog-test') arrived = e.data; };
+          navigator.serviceWorker.addEventListener('message', onMsg);
+          const result = await pushApi('/api/push/test', { endpoint: sub.endpoint });
+          if (!result.sent) {
+            const st = (result.results || []).map(r => r.status).join(',');
+            navigator.serviceWorker.removeEventListener('message', onMsg);
+            setPushStatus(`발송에 실패했어요(응답 ${st || '없음'}). 알림을 껐다가 다시 켜 주세요.`);
+            return;
+          }
+          setPushStatus('테스트 알림을 보냈어요. 기기 도착을 기다리는 중...');
+          for (let i = 0; i < 30 && !arrived; i++) await new Promise(r => setTimeout(r, 500));
+          navigator.serviceWorker.removeEventListener('message', onMsg);
+          if (!arrived) setPushStatus('서버는 보냈는데 15초 안에 이 기기에 도착하지 않았어요. 브라우저를 완전히 껐다 켜거나, 알림을 껐다가 다시 켜 보세요.');
+          else if (arrived.shown) setPushStatus('테스트 알림이 도착했어요. 알림창을 확인해 주세요. (안 보이면 휴대폰 알림 설정 문제예요)');
+          else setPushStatus(`기기에 도착했지만 화면에 띄우지 못했어요: ${arrived.error || '알 수 없음'}`);
+        } catch (err) {
+          setPushStatus(`테스트 실패: ${err.message}`);
+        }
+      }
+
+      // 아래에서 올라오는 시트가 열려 있으면 뒤 화면이 같이 스크롤되지 않게 막는다.
+      function syncSheetScrollLock() {
+        const open = [...document.querySelectorAll('.sheetBg')].some(el => !el.hidden);
+        document.body.classList.toggle('sheetOpen', open);
+      }
+
       window.addEventListener('load', () => {
+        document.getElementById('pushToggleBtn')?.addEventListener('click', togglePush);
+        document.getElementById('pushTestBtn')?.addEventListener('click', sendTestPush);
+        document.getElementById('openSettings')?.addEventListener('click', () => refreshPushUi().catch(() => {}));
+        refreshPushUi().catch(() => {});
+        resyncPushSubscription().catch(err => console.warn('알림 기기 재등록 실패:', err));
+
+        new MutationObserver(syncSheetScrollLock).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        syncSheetScrollLock();
+
         const btn = document.getElementById('installPwaBtn');
         if (btn) btn.addEventListener('click', window.promptPaperLogInstall);
 
